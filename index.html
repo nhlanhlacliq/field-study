@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Field Study No. 001</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Allerta+Stencil&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --blue-deep: #102941;
+        --blue-mid: #173c5e;
+        --blue-line: rgba(220, 232, 242, 0.14);
+        --bone: #ece3cc;
+        --bone-dim: #8fa6bc;
+        --rust: #c1432b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--blue-deep);
+        color: var(--bone);
+        font-family: "Spectral", serif;
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          repeating-linear-gradient(
+            0deg,
+            var(--blue-line) 0 1px,
+            transparent 1px 64px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            var(--blue-line) 0 1px,
+            transparent 1px 64px
+          );
+        opacity: 0.5;
+        z-index: 0;
+      }
+      section,
+      header {
+        position: relative;
+        z-index: 1;
+      }
+      .stencil {
+        font-family: "Allerta Stencil", sans-serif;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 8vh 6vw;
+      }
+      .hero .eyebrow {
+        font-size: 0.78rem;
+        color: var(--bone-dim);
+        margin-bottom: 1.2rem;
+      }
+      .hero h1 {
+        font-size: clamp(2.2rem, 7vw, 5.2rem);
+        line-height: 1.04;
+        margin: 0 0 0.6em 0;
+        max-width: 14ch;
+      }
+      .hero h1 span {
+        color: var(--rust);
+      }
+      .hero .sub {
+        max-width: 42ch;
+        font-style: italic;
+        color: var(--bone-dim);
+        font-size: 1.05rem;
+        margin-bottom: 3rem;
+      }
+      .titlebox {
+        border: 1px solid var(--blue-line);
+        border-left: 3px solid var(--rust);
+        padding: 1.1rem 1.4rem;
+        max-width: 520px;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .titlebox dl {
+        display: grid;
+        grid-template-columns: 13ch 1fr;
+        row-gap: 0.5rem;
+        column-gap: 1rem;
+        margin: 0;
+        font-size: 0.83rem;
+      }
+      .titlebox dt {
+        color: var(--bone-dim);
+        font-family: "JetBrains Mono";
+      }
+      .titlebox dd {
+        margin: 0;
+      }
+      .scroll-cue {
+        margin-top: 3rem;
+        font-size: 0.75rem;
+        color: var(--bone-dim);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .scroll-cue .line {
+        width: 40px;
+        height: 1px;
+        background: var(--bone-dim);
+      }
+
+      .log {
+        padding: 10vh 6vw 6vh;
+        max-width: 880px;
+        margin: 0 auto;
+      }
+      .log > .section-label {
+        font-size: 0.78rem;
+        color: var(--bone-dim);
+        margin-bottom: 2.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .log > .section-label .line {
+        flex: 1;
+        height: 1px;
+        background: var(--blue-line);
+      }
+
+      .entry {
+        border-top: 1px solid var(--blue-line);
+        padding: 2.4rem 0;
+        display: grid;
+        grid-template-columns: 11ch 1fr;
+        gap: 1.6rem 2rem;
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .entry:last-child {
+        border-bottom: 1px solid var(--blue-line);
+      }
+      .entry.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .entry .tag {
+        font-size: 0.78rem;
+        color: var(--rust);
+        line-height: 1.5;
+      }
+      .entry .tag .date {
+        color: var(--bone-dim);
+        display: block;
+        margin-top: 0.3rem;
+      }
+      .entry h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.3rem;
+        font-weight: 600;
+      }
+      .entry p {
+        margin: 0;
+        color: #cfd9e2;
+        max-width: 58ch;
+      }
+      @media (max-width: 620px) {
+        .entry {
+          grid-template-columns: 1fr;
+          gap: 0.6rem;
+        }
+      }
+
+      .findings {
+        padding: 10vh 6vw;
+        background: var(--blue-mid);
+        border-top: 1px solid var(--blue-line);
+        border-bottom: 1px solid var(--blue-line);
+      }
+      .findings-inner {
+        max-width: 680px;
+        margin: 0 auto;
+        opacity: 0;
+        transform: translateY(18px);
+        transition:
+          opacity 0.8s ease,
+          transform 0.8s ease;
+      }
+      .findings-inner.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .findings .eyebrow {
+        font-size: 0.78rem;
+        color: var(--bone-dim);
+        margin-bottom: 1.2rem;
+      }
+      .findings p {
+        font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+        margin: 0 0 1.2rem 0;
+      }
+      .findings strong {
+        color: var(--rust);
+        font-weight: 600;
+        font-style: normal;
+      }
+
+      .final {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 8vh 6vw;
+      }
+      .final .eyebrow {
+        font-size: 0.78rem;
+        color: var(--bone-dim);
+        margin-bottom: 1.4rem;
+      }
+      .final h2 {
+        font-size: clamp(1.8rem, 6vw, 3.4rem);
+        max-width: 16ch;
+        line-height: 1.1;
+        margin: 0 0 3rem 0;
+      }
+      .stamp-wrap {
+        position: relative;
+        width: 220px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .stamp-btn {
+        width: 170px;
+        height: 170px;
+        border-radius: 50%;
+        border: 3px solid var(--bone);
+        background: transparent;
+        color: var(--bone);
+        font-family: "Allerta Stencil", sans-serif;
+        letter-spacing: 0.06em;
+        font-size: 1.05rem;
+        cursor: pointer;
+        transition: transform 0.15s ease;
+      }
+      .stamp-btn:hover {
+        transform: scale(1.04);
+      }
+      .stamp-mark {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        border: 6px solid var(--rust);
+        color: var(--rust);
+        font-family: "Allerta Stencil", sans-serif;
+        letter-spacing: 0.05em;
+        font-size: 1.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: scale(2.4) rotate(-12deg);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform 0.32s cubic-bezier(0.2, 1.6, 0.4, 1),
+          opacity 0.2s ease;
+      }
+      .stamp-mark.show {
+        transform: scale(1) rotate(-12deg);
+        opacity: 1;
+      }
+      .stamp-btn.hidden {
+        visibility: hidden;
+      }
+      .final-line {
+        margin-top: 2.4rem;
+        font-style: italic;
+        color: var(--bone-dim);
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.5s ease 0.25s,
+          transform 0.5s ease 0.25s;
+      }
+      .final-line.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      footer {
+        text-align: center;
+        padding: 3rem 1rem 4rem;
+        font-size: 0.72rem;
+        color: var(--bone-dim);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="eyebrow mono">FIELD STUDY NO. 001 — UNPUBLISHED</div>
+      <h1>On the Confirmed<br />Existence of <span>Ree</span></h1>
+      <p class="sub">
+        A continued observation log, commenced under conditions of reasonable
+        doubt and revised repeatedly since.
+      </p>
+      <div class="titlebox mono">
+        <dl>
+          <dt>SUBJECT</dt>
+          <dd>Katleho Rethabile Mothae</dd>
+          <dt>SPECIALTY</dt>
+          <dd>Amphibian ecology — funnel traps, eDNA, acoustic monitoring</dd>
+          <dt>INVESTIGATOR</dt>
+          <dd>N. Masuku</dd>
+          <dt>COMMENCED</dt>
+          <dd>31.12.2025</dd>
+          <dt>STATUS</dt>
+          <dd style="color: var(--rust)">ACTIVE</dd>
+        </dl>
+      </div>
+      <div class="scroll-cue">
+        <span class="line"></span> scroll for the log
+      </div>
+    </header>
+
+    <section class="log">
+      <div class="section-label mono">
+        <span>OBSERVATION LOG</span><span class="line"></span>
+      </div>
+
+      <div class="entry">
+        <div class="tag mono">OBS. 001<span class="date">31.12.2025</span></div>
+        <div>
+          <h3>First contact</h3>
+          <p>
+            Subject responds to initial correspondence under the designation "Ms
+            R." Classification at this stage: probable myth, possible figment of
+            imagination. Investigation: ongoing.
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="tag mono">OBS. 002<span class="date">JAN 2026</span></div>
+        <div>
+          <h3>Background confirmed</h3>
+          <p>
+            Subject originally wanted to be a vet. Pivoted to conservation
+            ecology. Currently completing a Master's on amphibian body size
+            variation across season and habitat. Childhood hypothesis about her
+            own future: correct. This is rarer than it sounds.
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="tag mono">OBS. 003<span class="date">JAN 2026</span></div>
+        <div>
+          <h3>Unexpected findings</h3>
+          <p>
+            Subject paints — seriously, not casually, including one documented
+            instance of switching to broken glass mid-piece when she ran out of
+            canvas. Also writes short stories from her own dreams, which trend
+            toward murder. Nails always done. Sings well. The field notes did
+            not predict this.
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="tag mono">OBS. 004<span class="date">ONGOING</span></div>
+        <div>
+          <h3>Audio evidence</h3>
+          <p>
+            Subject extracted a voice memo of the investigator singing, under
+            mild duress. Result: unexpectedly well received. The investigator's
+            other passion — previously kept in a folder of unfinished work —
+            briefly sees daylight.
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="tag mono">OBS. 005<span class="date">ONGOING</span></div>
+        <div>
+          <h3>Field separations</h3>
+          <p>
+            Subject departs periodically for actual fieldwork. Investigator
+            departs on a motorcycle. Both return measurably worse at being apart
+            than either predicted. Subject has since agreed, unprompted, to
+            future kidnapping by a known biker. No ransom discussed. None
+            necessary.
+          </p>
+        </div>
+      </div>
+
+      <div class="entry">
+        <div class="tag mono">OBS. 006<span class="date">RECENT</span></div>
+        <div>
+          <h3>Direct observation</h3>
+          <p>
+            Investigator finally lets himself look at the subject directly, for
+            longer than is strictly comfortable. The myth hypothesis is formally
+            retired. He has been trying to relive that moment ever since — less
+            out of nostalgia than disbelief.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="findings">
+      <div class="findings-inner">
+        <div class="eyebrow mono">FINDINGS</div>
+        <p>
+          Six months of continuous observation confirm the subject is not, in
+          fact, a myth.
+        </p>
+        <p>
+          She is a conservation ecologist who paints with broken glass, writes
+          murder stories from her own dreams, and considers a kangaroo her
+          favorite animal despite spending her days tracking frogs. She is
+          <strong>more than the sum of any single category.</strong>
+        </p>
+        <p style="color: var(--bone-dim); font-style: italic">
+          One question remains open.
+        </p>
+      </div>
+    </section>
+
+    <section class="final">
+      <div class="eyebrow mono">CONCLUSION PENDING YOUR SIGNATURE</div>
+      <h2>Will you make this official?</h2>
+      <div class="stamp-wrap">
+        <button class="stamp-btn stencil" id="stampBtn">
+          PRESS<br />TO APPROVE
+        </button>
+        <div class="stamp-mark stencil" id="stampMark">APPROVED</div>
+      </div>
+      <p class="final-line" id="finalLine">
+        Then it's signed, sealed, official. — Ben Ben
+      </p>
+    </section>
+
+    <footer class="mono">
+      FIELD STUDY NO. 001 — END OF LOG — TO BE CONTINUED
+    </footer>
+
+    <script>
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const targets = document.querySelectorAll(".entry, .findings-inner");
+      if (reduce) {
+        targets.forEach((t) => t.classList.add("is-visible"));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) e.target.classList.add("is-visible");
+            });
+          },
+          { threshold: 0.2 },
+        );
+        targets.forEach((t) => io.observe(t));
+      }
+      const btn = document.getElementById("stampBtn");
+      const mark = document.getElementById("stampMark");
+      const line = document.getElementById("finalLine");
+      btn.addEventListener("click", () => {
+        btn.classList.add("hidden");
+        mark.classList.add("show");
+        line.classList.add("show");
+      });
+    </script>
+  </body>
+</html>
